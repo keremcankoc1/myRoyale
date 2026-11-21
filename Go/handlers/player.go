@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"myRoyale/apperrors"
 	"myRoyale/database"
 	"myRoyale/getters"
 	"myRoyale/models"
@@ -16,6 +17,16 @@ import (
 // Veritabanı bağlantısını (DB) içinde tutar; böylece handler metodları h.DB üzerinden veritabanına erişebilir.
 type PlayerHandler struct {
 	DB *sql.DB // Canlı veritabanı hattı
+}
+
+func RegisterPlayerRoutes(db *sql.DB) {
+	handler := &PlayerHandler{DB: db}
+
+	http.HandleFunc("/player/{tag}/cards", handler.GetCards)
+	http.HandleFunc("/player/{tag}/playerStats", handler.GetPlayerStats)
+	http.HandleFunc("/player/{tag}/deck", handler.GetDeck)
+
+	fmt.Println("Server running at http://localhost:8080")
 }
 
 func (h *PlayerHandler) GetCards(w http.ResponseWriter, r *http.Request) {
@@ -31,25 +42,18 @@ func (h *PlayerHandler) GetCards(w http.ResponseWriter, r *http.Request) {
 
 	err := h.SyncPlayer(tag)
 	if err != nil {
-		fmt.Println(err)
+		apperrors.HandleError(w, err)
 		return
 	}
 
 	cards, err := database.GetCardsFromDB(h.DB, tag)
 	if err != nil {
-		fmt.Println(err)
+		apperrors.HandleError(w, err)
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(cards)
-}
-
-// CardHandler: "/player/{tag}/cards" rotasını GetCards fonksiyonuna kaydeder.
-func CardHandler(db *sql.DB) {
-	handler := &PlayerHandler{DB: db}
-	http.HandleFunc("/player/{tag}/cards", handler.GetCards)
-	fmt.Println("Server running at http://localhost:8080")
 }
 
 func (h *PlayerHandler) GetPlayerStats(w http.ResponseWriter, r *http.Request) {
@@ -65,26 +69,19 @@ func (h *PlayerHandler) GetPlayerStats(w http.ResponseWriter, r *http.Request) {
 
 	err := h.SyncPlayer(tag)
 	if err != nil {
-		fmt.Println(err)
+		apperrors.HandleError(w, err)
 		return
 	}
 
 	stats, err := database.GetPlayerFromDB(h.DB, tag)
 	if err != nil {
-		fmt.Println(err)
+		apperrors.HandleError(w, err)
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(stats)
 
-}
-
-// PlayerStatsHandler: Oyuncu istatistikleri endpoint'ini yönlendiriciye (router) bağlar.
-func PlayerStatsHandler(db *sql.DB) {
-	handler := &PlayerHandler{DB: db}
-	http.HandleFunc("/player/{tag}/playerStats", handler.GetPlayerStats)
-	fmt.Println("Server running at http://localhost:8080")
 }
 
 func (h *PlayerHandler) SyncPlayer(tag string) error {
@@ -129,22 +126,16 @@ func (h *PlayerHandler) GetDeck(w http.ResponseWriter, r *http.Request) {
 
 	err := h.SyncPlayer(tag)
 	if err != nil {
-		fmt.Println(err)
+		apperrors.HandleError(w, err)
 		return
 	}
 
 	deck, err := database.GetDeckFromDB(h.DB, tag)
 	if err != nil {
-		fmt.Println(err)
+		apperrors.HandleError(w, err)
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(deck)
-}
-
-func DeckHandler(db *sql.DB) {
-	handler := &PlayerHandler{DB: db}
-	http.HandleFunc("/player/{tag}/deck", handler.GetDeck)
-	fmt.Println("Server running at http://localhost:8080")
 }

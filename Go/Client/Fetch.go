@@ -6,7 +6,10 @@ import (
 	"myRoyale/apperrors"
 	"net/http"
 	"os"
+	"time"
 )
+
+var httpClient = &http.Client{Timeout: time.Second * 10}
 
 func Fetch(url string) ([]byte, error) {
 	req, err := http.NewRequest("GET", url, nil)
@@ -17,8 +20,7 @@ func Fetch(url string) ([]byte, error) {
 	apiToken := os.Getenv("CR_API_TOKEN")
 	req.Header.Set("Authorization", "Bearer "+apiToken)
 
-	client := &http.Client{}
-	resp, err := client.Do(req)
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		return []byte{}, err
 	}

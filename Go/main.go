@@ -18,19 +18,17 @@ func main() {
 
 	db, err := database.ConnectDb()
 	if err != nil {
-		log.Println("Veritabani bağlanti hatasi:", err)
+		log.Fatal("Veritabani bağlanti hatasi:", err)
 	} else {
 		fmt.Println("MSSQL Veritabanina başariyla bağlanildi! 🎉")
 		defer db.Close()
 	}
 
-	handlers.CardHandler(db)
-	handlers.PlayerStatsHandler(db)
-	handlers.DeckHandler(db)
+	handlers.RegisterPlayerRoutes(db)
 	err = database.SeedCardCatalog(db)
 	if err != nil {
 		fmt.Println("SeedCardCatalog has fault.", err)
 	}
 
-	http.ListenAndServe(":8080", nil)
+	log.Fatal(http.ListenAndServe(":8080", nil))
 }

@@ -200,7 +200,7 @@
   {
     "name": "Battle Healer",
     "card_type": "troop",
-    "role": "mini_tank",
+    "role": "support",
     "is_flying": false,
     "targets_air": false,
     "targets_only_builds": false,
@@ -272,7 +272,7 @@
   {
     "name": "Skeleton Barrel",
     "card_type": "troop",
-    "role": "win_condition",
+    "role": "semi_win_con",
     "is_flying": true,
     "targets_air": false,
     "targets_only_builds": true,
@@ -290,7 +290,7 @@
   {
     "name": "Elixir Collector",
     "card_type": "building",
-    "role": "building",
+    "role": "support",
     "is_flying": false,
     "targets_air": false,
     "targets_only_builds": false,
@@ -371,7 +371,7 @@
   {
     "name": "Princess",
     "card_type": "troop",
-    "role": "air_defense",
+    "role": "semi_win_con",
     "is_flying": false,
     "targets_air": true,
     "targets_only_builds": false,
@@ -389,7 +389,7 @@
   {
     "name": "Royal Recruits",
     "card_type": "troop",
-    "role": "swarm",
+    "role": "heavy_tank",
     "is_flying": false,
     "targets_air": false,
     "targets_only_builds": false,
@@ -506,7 +506,7 @@
   {
     "name": "Battle Ram",
     "card_type": "troop",
-    "role": "win_condition",
+    "role": "semi_win_con",
     "is_flying": false,
     "targets_air": false,
     "targets_only_builds": true,
@@ -542,7 +542,7 @@
   {
     "name": "Clone",
     "card_type": "spell",
-    "role": "small_spell",
+    "role": "utility_spell",
     "is_flying": false,
     "targets_air": true,
     "targets_only_builds": false,
@@ -704,7 +704,7 @@
   {
     "name": "Freeze",
     "card_type": "spell",
-    "role": "big_spell",
+    "role": "utility_spell",
     "is_flying": false,
     "targets_air": true,
     "targets_only_builds": false,
@@ -740,7 +740,7 @@
   {
     "name": "Miner",
     "card_type": "troop",
-    "role": "win_condition",
+    "role": "semi_win_con",
     "is_flying": false,
     "targets_air": false,
     "targets_only_builds": false,
@@ -758,7 +758,7 @@
   {
     "name": "Sparky",
     "card_type": "troop",
-    "role": "heavy_tank",
+    "role": "support",
     "is_flying": false,
     "targets_air": false,
     "targets_only_builds": false,
@@ -776,7 +776,7 @@
   {
     "name": "Wall Breakers",
     "card_type": "troop",
-    "role": "win_condition",
+    "role": "semi_win_con",
     "is_flying": false,
     "targets_air": false,
     "targets_only_builds": true,
@@ -893,7 +893,7 @@
   {
     "name": "Mirror",
     "card_type": "spell",
-    "role": "small_spell",
+    "role": "utility_spell",
     "is_flying": false,
     "targets_air": true,
     "targets_only_builds": false,
@@ -902,7 +902,7 @@
   {
     "name": "Goblin Barrel",
     "card_type": "spell",
-    "role": "win_condition",
+    "role": "semi_win_con",
     "is_flying": false,
     "targets_air": false,
     "targets_only_builds": false,
@@ -992,7 +992,7 @@
   {
     "name": "Goblin Curse",
     "card_type": "spell",
-    "role": "small_spell",
+    "role": "utility_spell",
     "is_flying": false,
     "targets_air": true,
     "targets_only_builds": false,
@@ -1019,7 +1019,7 @@
   {
     "name": "Suspicious Bush",
     "card_type": "troop",
-    "role": "win_condition",
+    "role": "semi_win_con",
     "is_flying": false,
     "targets_air": false,
     "targets_only_builds": true,
@@ -1046,7 +1046,7 @@
   {
     "name": "Rune Giant",
     "card_type": "troop",
-    "role": "win_condition",
+    "role": "semi_win_con",
     "is_flying": false,
     "targets_air": false,
     "targets_only_builds": true,

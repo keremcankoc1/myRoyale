@@ -22,5 +22,17 @@ func GetPlayerStats(playerTag string) (models.Player, error) {
 		return models.Player{}, err
 	}
 
+	// Kartların resmi normal, evrim ve kahraman görsel URL'lerini hafızaya kaydet
+	for _, card := range player.Cards {
+		if card.IconUrls.Medium != "" {
+			models.CardIconCache[card.Name] = card.IconUrls
+		}
+	}
+	for _, card := range player.CurrentDeck {
+		if card.IconUrls.Medium != "" {
+			models.CardIconCache[card.Name] = card.IconUrls
+		}
+	}
+
 	return player, nil
 }

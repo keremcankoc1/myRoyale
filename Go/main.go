@@ -29,6 +29,6 @@ func main() {
 	if err != nil {
 		fmt.Println("SeedCardCatalog has fault.", err)
 	}
-
+	http.Handle("/", http.FileServer(http.Dir("./static")))
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }

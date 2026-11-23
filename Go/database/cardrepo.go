@@ -25,6 +25,9 @@ func CardConfiguration(db *sql.DB, query string, tag string) ([]models.Card, err
 		if err != nil {
 			return []models.Card{}, err
 		}
+		if icons, ok := models.CardIconCache[card.Name]; ok {
+			card.IconUrls = icons
+		}
 		cards = append(cards, card)
 	}
 	return cards, nil
@@ -45,8 +48,8 @@ func SaveCards(db *sql.DB, cards []models.Card, tag string, currentDeck models.D
 	}
 
 	queryInsert := `INSERT INTO player_cards
-						(player_tag, card_name, real_level, max_level, elixir_cost, rarity, evolution_level, max_evolution_level, is_in_deck)
-					VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)`
+						(player_tag, card_name, real_level, max_level, elixir_cost, rarity, evolution_level, max_evolution_level, is_in_deck, deck_slot)
+					VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10)`
 	stmt, err := tx.Prepare(queryInsert)
 	if err != nil {
 		return err
@@ -54,7 +57,7 @@ func SaveCards(db *sql.DB, cards []models.Card, tag string, currentDeck models.D
 	defer stmt.Close()
 
 	for _, card := range cards {
-		_, err := stmt.Exec(tag, card.Name, card.ActualLevel(), card.MaxLevel, card.ElixirCost, card.Rarity, card.EvolutionLevel, card.MaxEvolutionLevel, currentDeck.HasCard(card.Name))
+		_, err := stmt.Exec(tag, card.Name, card.ActualLevel(), card.MaxLevel, card.ElixirCost, card.Rarity, card.EvolutionLevel, card.MaxEvolutionLevel, currentDeck.HasCard(card.Name), currentDeck.GetCardSlot(card.Name))
 		if err != nil {
 			return err
 		}
@@ -80,6 +83,7 @@ func GetDeckFromDB(db *sql.DB, tag string) (models.Deck, error) {
 			  FROM player_cards pc
 			  INNER JOIN card_catalog cc ON pc.card_name = cc.name
 			  WHERE pc.player_tag = @p1 AND is_in_deck = 1
+			  ORDER BY pc.deck_slot ASC
 			 `
 	cards, err := CardConfiguration(db, query, tag)
 	if err != nil {

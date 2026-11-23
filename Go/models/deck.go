@@ -30,3 +30,12 @@ func (d Deck) CalculateAvgLevel() float64 {
 	}
 	return sum / float64(8.0)
 }
+
+func (d Deck) GetCardSlot(cardName string) int {
+	for i, card := range d.Cards {
+		if card.Name == cardName {
+			return i // Destede buldu, oyundaki sırasını (0...7) döndür
+		}
+	}
+	return -1 // Bu kart destede değil
+}

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>👑myRoyale — Clash Royale Analiz & Deste Motoru</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=2" />
+</head>
+<body>
+  <!-- Üst Sabit Marka Çubuğu -->
+  <header class="topbar">
+    <div class="brand" id="brandHome" title="Ana Ekrana Dön">
+      <span class="brand-crown">👑</span><span class="brand-text">myRoyale</span>
+    </div>
+    <div class="topbar-right hidden" id="topbarSearch">
+      <div class="mini-search">
+        <span class="hash-prefix">#</span>
+        <input type="text" id="miniTagInput" placeholder="8GJCL2V09" autocomplete="off" />
+        <button id="miniSearchBtn">Ara</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. AÇILIŞ EKRANI (TAG GİRME) -->
+  <main class="landing-view" id="landingView">
+    <div class="landing-card">
+      <div class="landing-badge">Clash Royale Analitik & Deste Motoru</div>
+      <h1 class="landing-title">👑myRoyale</h1>
+      <p class="landing-subtitle">
+        Oyuncu etiketini gir; profil istatistiklerini, aktif desteni, kart koleksiyonunu ve senin için özel üretilen en güçlü desteyi anında gör.
+      </p>
+
+      <form class="tag-form" id="landingForm">
+        <div class="tag-input-wrapper">
+          <span class="tag-hash">#</span>
+          <input
+            type="text"
+            id="tagInput"
+            class="tag-input"
+            placeholder="8GJCL2V09"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          />
+        </div>
+        <button type="submit" class="btn-royal" id="searchBtn">
+          <span>Analiz Et</span>
+          <span class="btn-arrow">→</span>
+        </button>
+      </form>
+
+      <div class="error-banner hidden" id="landingError"></div>
+    </div>
+  </main>
+
+  <!-- 2. DASHBOARD EKRANI (SOL MENÜ + ANA İÇERİK) -->
+  <div class="dashboard-layout hidden" id="dashboardView">
+    <!-- Sol Menü (Endpoint Seçimi) -->
+    <aside class="sidebar">
+      <div class="sidebar-player-box">
+        <div class="sidebar-avatar" id="sidebarTower">16</div>
+        <div class="sidebar-player-info">
+          <div class="sidebar-player-name" id="sidebarName">Yükleniyor...</div>
+          <div class="sidebar-player-tag" id="sidebarTag">#--------</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-label">ENDPOINTLER</div>
+        <button class="nav-item active" data-tab="playerStats">
+          <span class="nav-icon">👤</span>
+          <span>Hesap Bilgileri</span>
+        </button>
+        <button class="nav-item" data-tab="deck">
+          <span class="nav-icon">🃏</span>
+          <span>Aktif Deste</span>
+        </button>
+        <button class="nav-item" data-tab="generate-deck">
+          <span class="nav-icon">✨</span>
+          <span>Deste Önerisi</span>
+        </button>
+        <button class="nav-item" data-tab="cards">
+          <span class="nav-icon">📚</span>
+          <span>Kart Koleksiyonu</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-outline-sm" id="changePlayerBtn">← Yeni Tag Gir</button>
+      </div>
+    </aside>
+
+    <!-- Sağ Ana İçerik Alanı -->
+    <section class="main-content">
+      <div class="loading-overlay hidden" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Veriler çekiliyor...</p>
+      </div>
+
+      <div class="error-banner hidden" id="dashboardError"></div>
+
+      <!-- Sekme 1: Hesap Bilgileri (playerStats) -->
+      <div class="tab-panel" id="panel-playerStats"></div>
+
+      <!-- Sekme 2: Aktif Deste (deck) -->
+      <div class="tab-panel hidden" id="panel-deck"></div>
+
+      <!-- Sekme 3: Deste Önerisi (generate-deck) -->
+      <div class="tab-panel hidden" id="panel-generate-deck"></div>
+
+      <!-- Sekme 4: Tüm Kartlar (cards) -->
+      <div class="tab-panel hidden" id="panel-cards"></div>
+    </section>
+  </div>
+
+  <script src="app.js?v=3"></script>
+</body>
+</html>

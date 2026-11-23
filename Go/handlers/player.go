@@ -9,6 +9,7 @@ import (
 	"myRoyale/database"
 	"myRoyale/getters"
 	"myRoyale/models"
+	"myRoyale/services"
 	"net/http"
 	"strings"
 )
@@ -25,6 +26,7 @@ func RegisterPlayerRoutes(db *sql.DB) {
 	http.HandleFunc("/player/{tag}/cards", handler.GetCards)
 	http.HandleFunc("/player/{tag}/playerStats", handler.GetPlayerStats)
 	http.HandleFunc("/player/{tag}/deck", handler.GetDeck)
+	http.HandleFunc("/player/{tag}/generate-deck", handler.GenerateDeck)
 
 	fmt.Println("Server running at http://localhost:8080")
 }
@@ -92,6 +94,9 @@ func (h *PlayerHandler) SyncPlayer(tag string) error {
 
 	if fresh {
 		fmt.Println("Player data is fresh, reading from DB ⚡")
+		if len(models.CardIconCache) == 0 {
+			_, _ = getters.GetPlayerStats(tag)
+		}
 	} else {
 		fmt.Println("Data is stale or missing, fetching from Supercell API 🌐")
 		stats, err := getters.GetPlayerStats(tag)
@@ -138,4 +143,33 @@ func (h *PlayerHandler) GetDeck(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(deck)
+}
+
+func (h *PlayerHandler) GenerateDeck(w http.ResponseWriter, r *http.Request) {
+	fmt.Println("GenerateDeck has worked.")
+
+	tag := r.PathValue("tag")
+	tag = strings.ToUpper(tag)
+	if len(tag) == 0 {
+		fmt.Println("Tag not found.")
+		http.Error(w, "Tag not found.", http.StatusBadRequest) // 400 Bad Request
+		return
+	}
+
+	err := h.SyncPlayer(tag)
+	if err != nil {
+		apperrors.HandleError(w, err)
+		return
+	}
+
+	cards, err := database.GetCardsFromDB(h.DB, tag)
+	if err != nil {
+		apperrors.HandleError(w, err)
+		return
+	}
+
+	recommendedDeck := services.CreateDeck(cards)
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(recommendedDeck)
 }

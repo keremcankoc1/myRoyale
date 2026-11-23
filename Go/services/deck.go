@@ -112,7 +112,7 @@ func SelectEvoAndChamps(first3slot []models.Card, currentCard models.Card, champ
 	return first3slot, champCount, evoCount
 }
 
-func CreateDeck(cards []models.Card) models.Deck {
+func SortCardsByScore(cards []models.Card) []models.Card {
 	allCards := CalculateCardScore(cards)
 	for i := 0; i < len(allCards); i++ {
 		for j := i + 1; j < len(allCards); j++ {
@@ -123,57 +123,13 @@ func CreateDeck(cards []models.Card) models.Deck {
 			}
 		}
 	}
+	return allCards
+}
 
-	var win_condition models.Card
-	var small_spell models.Card
-	var big_spell models.Card
-	var air_defense1 models.Card
-	var air_defense2 models.Card
-	var mini_tank models.Card
-	var heavy_tank models.Card
-	var buildOrKiller models.Card
-	var cycleOrSwarm models.Card
-
-	var deck models.Deck
-	var first3slot []models.Card
-
+func FinalizeDeck(deck models.Deck) models.Deck {
 	var champCount int
 	var evoCount int
-
-	for i := 0; i < len(allCards); i++ {
-		switch allCards[i].Role {
-		case "win_condition":
-			// Yeni bulunan card gerçekten win_condition olmalı mı?
-			win_condition = SelectCard(win_condition, allCards[i])
-		case "small_spell":
-			small_spell = SelectCard(small_spell, allCards[i])
-		case "big_spell":
-			big_spell = SelectCard(big_spell, allCards[i])
-		case "air_defense":
-			if SelectCard(air_defense1, allCards[i]).Name == allCards[i].Name {
-				air_defense2 = air_defense1 // Eski 1. kartı 2. sıraya kaydır
-				air_defense1 = allCards[i]  // Yeni şampiyonu 1. sıraya oturt
-			} else {
-				air_defense2 = SelectCard(air_defense2, allCards[i]) // 1.'yi geçemediyse 2.'lik için yarıştır!
-			}
-		case "mini_tank":
-			mini_tank = SelectCard(mini_tank, allCards[i])
-		case "heavy_tank":
-			heavy_tank = SelectCard(heavy_tank, allCards[i])
-		case "building", "tank_killer":
-			buildOrKiller = SelectCard(buildOrKiller, allCards[i])
-		case "cycle", "swarm":
-			if allCards[i].ElixirCost <= 3 {
-				cycleOrSwarm = SelectCard(cycleOrSwarm, allCards[i])
-			}
-		}
-	}
-
-	if win_condition.ElixirCost >= 6 {
-		deck.Cards = append(deck.Cards, win_condition, small_spell, big_spell, air_defense1, air_defense2, mini_tank, buildOrKiller, cycleOrSwarm)
-	} else if win_condition.ElixirCost < 6 {
-		deck.Cards = append(deck.Cards, win_condition, small_spell, big_spell, air_defense1, air_defense2, heavy_tank, buildOrKiller, cycleOrSwarm)
-	}
+	var first3slot []models.Card
 
 	for _, card := range deck.Cards {
 		first3slot, champCount, evoCount = SelectEvoAndChamps(first3slot, card, champCount, evoCount)
@@ -197,7 +153,6 @@ func CreateDeck(cards []models.Card) models.Deck {
 			slot2 = card // 1. veya 2. koltuk zaten doluysa, kalan 3. özel kart (2. Evo veya 2. Champ) buraya oturur!
 		}
 	}
-
 	if slot0.Name == "" && len(others) > 0 {
 		slot0 = others[0]
 		others = others[1:]
@@ -212,8 +167,175 @@ func CreateDeck(cards []models.Card) models.Deck {
 	}
 
 	deck.Cards = append([]models.Card{slot0, slot1, slot2}, others...)
-
 	deck.AvgElixir = deck.CalculateAvgElixir()
 	deck.AvgLevel = deck.CalculateAvgLevel()
 	return deck
+}
+
+func GroupCardsByRole(cards []models.Card) map[string][]models.Card {
+	cards = SortCardsByScore(cards)
+	grouped := make(map[string][]models.Card)
+
+	for _, card := range cards {
+		grouped[card.Role] = append(grouped[card.Role], card)
+	}
+
+	return grouped
+}
+
+func PickCard(grouped map[string][]models.Card, role string, minElixir int, maxElixir int, deck models.Deck) models.Card {
+	cards := grouped[role]
+
+	var bestCard models.Card
+	for i := len(cards) - 1; i >= 0; i-- {
+		if cards[i].ElixirCost >= minElixir && cards[i].ElixirCost <= maxElixir && !deck.HasCard(cards[i].Name) {
+			bestCard = SelectCard(bestCard, cards[i])
+		}
+	}
+
+	return bestCard
+}
+
+func CreateControlDeck(grouped map[string][]models.Card) models.Deck {
+	var deck models.Deck
+	deck.DeckType = "Control"
+
+	heavyTank := false
+	deck.Cards = append(deck.Cards, PickCard(grouped, "win_condition", 0, 6, deck))
+	if deck.Cards[0].ElixirCost >= 6 {
+		deck.Cards = append(deck.Cards, PickCard(grouped, "mini_tank", 0, 5, deck))
+	} else {
+		deck.Cards = append(deck.Cards, PickCard(grouped, "heavy_tank", 5, 7, deck))
+		heavyTank = true
+	}
+	deck.Cards = append(deck.Cards, SelectCard(PickCard(grouped, "building", 0, 5, deck), PickCard(grouped, "tank_killer", 0, 5, deck)))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "air_defense", 0, 5, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "air_defense", 0, 3, deck))
+	if heavyTank == true {
+		deck.Cards = append(deck.Cards, PickCard(grouped, "cycle", 0, 2, deck))
+	} else {
+		deck.Cards = append(deck.Cards, SelectCard(PickCard(grouped, "cycle", 0, 2, deck), PickCard(grouped, "swarm", 0, 3, deck)))
+	}
+	deck.Cards = append(deck.Cards, PickCard(grouped, "small_spell", 0, 3, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "big_spell", 0, 6, deck))
+
+	return FinalizeDeck(deck)
+}
+
+func CreateCycleDeck(grouped map[string][]models.Card) models.Deck {
+	var deck models.Deck
+	deck.DeckType = "Cycle"
+
+	deck.Cards = append(deck.Cards, PickCard(grouped, "win_condition", 0, 5, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "building", 0, 5, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "mini_tank", 0, 4, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "air_defense", 0, 4, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "cycle", 0, 2, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "cycle", 0, 2, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "small_spell", 0, 3, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "big_spell", 0, 6, deck))
+
+	return FinalizeDeck(deck)
+}
+
+func CreateBeatdownDeck(grouped map[string][]models.Card) models.Deck {
+	var deck models.Deck
+	deck.DeckType = "Beatdown"
+
+	deck.Cards = append(deck.Cards, PickCard(grouped, "win_condition", 5, 8, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "support", 0, 6, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "support", 0, 6, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "air_defense", 0, 6, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "tank_killer", 0, 6, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "big_spell", 0, 6, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "small_spell", 0, 3, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "swarm", 0, 3, deck))
+
+	return FinalizeDeck(deck)
+}
+
+func CreateBaitDeck(grouped map[string][]models.Card) models.Deck {
+	var deck models.Deck
+	deck.DeckType = "Bait"
+
+	deck.Cards = append(deck.Cards, PickCard(grouped, "semi_win_con", 0, 4, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "semi_win_con", 0, 4, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "mini_tank", 0, 4, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "air_defense", 0, 4, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "building", 0, 5, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "big_spell", 0, 6, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "small_spell", 0, 3, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "swarm", 0, 3, deck))
+
+	return FinalizeDeck(deck)
+}
+
+func CreateBridgeSpamDeck(grouped map[string][]models.Card) models.Deck {
+	var deck models.Deck
+	deck.DeckType = "Bridge Spam"
+
+	deck.Cards = append(deck.Cards, PickCard(grouped, "semi_win_con", 0, 4, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "mini_tank", 0, 4, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "mini_tank", 0, 4, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "air_defense", 0, 5, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "heavy_tank", 0, 7, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "air_defense", 0, 5, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "small_spell", 0, 3, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "big_spell", 0, 6, deck))
+
+	return FinalizeDeck(deck)
+}
+
+func CreateSiegeDeck(grouped map[string][]models.Card) models.Deck {
+	var deck models.Deck
+	deck.DeckType = "Siege"
+
+	var siegeCard models.Card
+	for _, card := range grouped["win_condition"] {
+		if card.Name == "X-Bow" || card.Name == "Mortar" {
+			siegeCard = SelectCard(siegeCard, card)
+		}
+	}
+	if siegeCard.Name == "" {
+		siegeCard = PickCard(grouped, "win_condition", 0, 10, deck)
+	}
+	deck.Cards = append(deck.Cards, siegeCard)
+	deck.Cards = append(deck.Cards, PickCard(grouped, "building", 0, 4, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "mini_tank", 0, 4, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "air_defense", 0, 4, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "cycle", 0, 2, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "cycle", 0, 2, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "small_spell", 0, 3, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "big_spell", 0, 6, deck))
+
+	return FinalizeDeck(deck)
+}
+
+func CreateSplitLaneDeck(grouped map[string][]models.Card) models.Deck {
+	var deck models.Deck
+	deck.DeckType = "Split-Lane"
+
+	deck.Cards = append(deck.Cards, PickCard(grouped, "win_condition", 5, 9, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "heavy_tank", 5, 7, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "semi_win_con", 0, 4, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "air_defense", 0, 5, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "air_defense", 0, 5, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "building", 0, 5, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "small_spell", 0, 3, deck))
+	deck.Cards = append(deck.Cards, PickCard(grouped, "big_spell", 0, 6, deck))
+
+	return FinalizeDeck(deck)
+}
+
+func GenerateAllDecks(cards []models.Card) []models.Deck {
+	grouped := GroupCardsByRole(cards)
+	return []models.Deck{
+		CreateControlDeck(grouped),
+		CreateCycleDeck(grouped),
+		CreateBeatdownDeck(grouped),
+		CreateBaitDeck(grouped),
+		CreateBridgeSpamDeck(grouped),
+		CreateSiegeDeck(grouped),
+		CreateSplitLaneDeck(grouped),
+	}
 }

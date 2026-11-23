@@ -1,6 +1,7 @@
 package models
 
 type Deck struct {
+	DeckType  string  `json:"deckType,omitempty"`
 	Cards     []Card  `json:"cards"`
 	AvgElixir float64 `json:"avgElixir"`
 	AvgLevel  float64 `json:"avgLevel"`

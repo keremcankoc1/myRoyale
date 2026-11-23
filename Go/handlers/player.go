@@ -168,7 +168,7 @@ func (h *PlayerHandler) GenerateDeck(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	recommendedDeck := services.CreateDeck(cards)
+	recommendedDeck := services.GenerateAllDecks(cards)
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(recommendedDeck)

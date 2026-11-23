@@ -275,7 +275,7 @@ async function switchTab(tab) {
 
     if (tab === "playerStats") renderPlayerStats(data);
     if (tab === "deck") renderDeckPanel("panel-deck", "Aktif Savaş Destesi", "1. Slot: Evrim | 2. Slot: Kahraman/Şampiyon | 3. Slot: Evrim veya Kahraman", data, false);
-    if (tab === "generate-deck") renderDeckPanel("panel-generate-deck", "Önerilen En Güçlü Deste", "1. Slot: Evrim | 2. Slot: Kahraman/Şampiyon | 3. Slot: Evrim veya Kahraman", data, true);
+    if (tab === "generate-deck") renderRecommendedDecks(Array.isArray(data) ? data : [data]);
     if (tab === "cards") {
       cachedCards = data || [];
       renderCardsCollection(cachedCards, "all");
@@ -442,6 +442,61 @@ function renderDeckPanel(panelId, title, subtitle, deck, showScore) {
     </div>
     <div class="deck-grid">
       ${cards.map((c, idx) => buildCardHTML(c, showScore, idx, true)).join("")}
+    </div>
+  `;
+}
+
+const ARCHETYPE_ICONS = {
+  Control: "🛡️",
+  Cycle: "⚡",
+  Beatdown: "🐘",
+  Bait: "🪤",
+  "Bridge Spam": "⚔️",
+  Siege: "🏹",
+  "Split-Lane": "🔀",
+};
+
+function renderRecommendedDecks(decks) {
+  const panel = document.getElementById("panel-generate-deck");
+  const deckList = decks || [];
+
+  const decksHTML = deckList
+    .map((deck) => {
+      const cards = deck.cards || [];
+      const deckName = deck.deckType || "Önerilen Deste";
+      const icon = ARCHETYPE_ICONS[deckName] || "✨";
+      const avgElixir = Number(deck.avgElixir || 0).toFixed(2);
+      const avgLevel = Number(deck.avgLevel || 0).toFixed(2);
+
+      return `
+        <div class="archetype-deck-card">
+          <div class="archetype-deck-header">
+            <div class="archetype-deck-title">
+              <span class="archetype-icon">${icon}</span>
+              <h3>${deckName}</h3>
+            </div>
+            <div class="archetype-stats">
+              <span class="mini-pill elixir">💧 ${avgElixir}</span>
+              <span class="mini-pill level">👑 ${avgLevel}</span>
+            </div>
+          </div>
+          <div class="deck-grid compact">
+            ${cards.map((c, idx) => buildCardHTML(c, true, idx, true)).join("")}
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  panel.innerHTML = `
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Önerilen Desteler</h2>
+        <p class="section-subtitle">Kart koleksiyonuna göre ${deckList.length} farklı arketip için özel oluşturuldu • 1. Slot: Evrim | 2. Slot: Kahraman/Şampiyon | 3. Slot: Esnek</p>
+      </div>
+    </div>
+    <div class="recommended-decks-grid">
+      ${decksHTML}
     </div>
   `;
 }

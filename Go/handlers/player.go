@@ -28,7 +28,7 @@ func RegisterPlayerRoutes(db *sql.DB) {
 	http.HandleFunc("/player/{tag}/deck", handler.GetDeck)
 	http.HandleFunc("/player/{tag}/generate-deck", handler.GenerateDeck)
 
-	fmt.Println("Server running at http://localhost:8080")
+	fmt.Println("Server running at http://localhost:8081")
 }
 
 func (h *PlayerHandler) GetCards(w http.ResponseWriter, r *http.Request) {
@@ -91,10 +91,9 @@ func (h *PlayerHandler) SyncPlayer(tag string) error {
 	if err != nil {
 		return err
 	}
-
 	if fresh {
 		fmt.Println("Player data is fresh, reading from DB ⚡")
-		if len(models.CardIconCache) == 0 {
+		if models.IsCardCacheEmpty() == true {
 			_, _ = getters.GetPlayerStats(tag)
 		}
 	} else {

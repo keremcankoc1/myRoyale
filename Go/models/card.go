@@ -1,13 +1,17 @@
 package models
 
+import "sync"
+
 type CardIconUrls struct {
 	Medium          string `json:"medium"`
 	EvolutionMedium string `json:"evolutionMedium"`
 	HeroMedium      string `json:"heroMedium"`
 }
 
-// CardIconCache: Supercell API'den gelen resmi kart, evrim ve kahraman görsellerini hafızada tutar.
-var CardIconCache = make(map[string]CardIconUrls)
+// cardIconCache: Supercell API'den gelen resmi kart, evrim ve kahraman görsellerini hafızada tutar.
+var cardIconCache = make(map[string]CardIconUrls)
+var cardIDCache = make(map[string]int)
+var Mutex sync.RWMutex
 
 type Card struct {
 	Id                int          `json:"id"`
@@ -28,6 +32,7 @@ type Card struct {
 	IsSplash          bool         `json:"is_splash"`
 	CardScore         int          `json:"CardScore"`
 	IconUrls          CardIconUrls `json:"iconUrls"`
+	IsSplit           bool         `json:"is_split"`
 }
 
 func (c Card) ActualLevel() int {
@@ -35,4 +40,43 @@ func (c Card) ActualLevel() int {
 		return c.Level // eğer dbden gelmişse
 	}
 	return c.Level + (16 - c.MaxLevel)
+}
+
+func SetCardIcon(name string, icons CardIconUrls) {
+	Mutex.Lock()
+	defer Mutex.Unlock()
+	cardIconCache[name] = icons
+}
+
+func GetCardIcon(name string) (CardIconUrls, bool) {
+	Mutex.RLock()
+	defer Mutex.RUnlock()
+
+	icon, ok := cardIconCache[name]
+	return icon, ok
+}
+
+func SetCardID(name string, id int) {
+	Mutex.Lock()
+	defer Mutex.Unlock()
+	cardIDCache[name] = id
+}
+
+func GetCardID(name string) (int, bool) {
+	Mutex.RLock()
+	defer Mutex.RUnlock()
+
+	id, ok := cardIDCache[name]
+	return id, ok
+}
+
+func IsCardCacheEmpty() bool {
+	Mutex.RLock()
+	defer Mutex.RUnlock()
+
+	if len(cardIconCache) == 0 {
+		return true
+	} else {
+		return false
+	}
 }

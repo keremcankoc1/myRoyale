@@ -144,15 +144,29 @@ func FinalizeDeck(deck models.Deck) models.Deck {
 	}
 
 	var slot0, slot1, slot2 models.Card
+	var remaining []models.Card
 	for _, card := range first3slot {
-		if slot0.Name == "" && (card.EvolutionLevel == 1 || card.EvolutionLevel == 3) {
+		if slot0.Name == "" && (card.EvolutionLevel == 1) {
 			slot0 = card
-		} else if slot1.Name == "" && (card.EvolutionLevel == 2 || card.EvolutionLevel == 3 || card.Rarity == "champion") {
+		} else if slot1.Name == "" && (card.EvolutionLevel == 2 || card.Rarity == "champion") {
 			slot1 = card
 		} else {
-			slot2 = card // 1. veya 2. koltuk zaten doluysa, kalan 3. özel kart (2. Evo veya 2. Champ) buraya oturur!
+			remaining = append(remaining, card)
 		}
 	}
+
+	for _, card := range remaining {
+		if slot0.Name == "" && (card.EvolutionLevel == 1 || card.EvolutionLevel == 3) {
+			slot0 = card
+		} else if slot1.Name == "" && (card.EvolutionLevel == 2 || card.Rarity == "champion" || card.EvolutionLevel == 3) {
+			slot1 = card
+		} else if slot2.Name == "" {
+			slot2 = card
+		} else {
+			others = append(others, card)
+		}
+	}
+
 	if slot0.Name == "" && len(others) > 0 {
 		slot0 = others[0]
 		others = others[1:]
@@ -194,6 +208,25 @@ func PickCard(grouped map[string][]models.Card, role string, minElixir int, maxE
 	}
 
 	return bestCard
+}
+
+func PickSplitCard(grouped map[string][]models.Card, role string, minElixir int, maxElixir int, deck models.Deck, count int) (int, models.Card) {
+	cards := grouped[role]
+	var bestCard models.Card
+
+	if count >= 3 {
+		return count, PickCard(grouped, role, minElixir, maxElixir, deck)
+	}
+
+	for i := len(cards) - 1; i >= 0; i-- {
+		if cards[i].ElixirCost >= minElixir && cards[i].ElixirCost <= maxElixir && !deck.HasCard(cards[i].Name) && cards[i].IsSplit {
+			bestCard = SelectCard(bestCard, cards[i])
+		}
+	}
+	if bestCard.Name == "" {
+		return count, PickCard(grouped, role, minElixir, maxElixir, deck)
+	}
+	return count + 1, bestCard
 }
 
 func CreateControlDeck(grouped map[string][]models.Card) models.Deck {
@@ -314,15 +347,31 @@ func CreateSiegeDeck(grouped map[string][]models.Card) models.Deck {
 func CreateSplitLaneDeck(grouped map[string][]models.Card) models.Deck {
 	var deck models.Deck
 	deck.DeckType = "Split-Lane"
+	var count int
+	var card models.Card
+	count, card = PickSplitCard(grouped, "win_condition", 5, 9, deck, count)
+	deck.Cards = append(deck.Cards, card)
 
-	deck.Cards = append(deck.Cards, PickCard(grouped, "win_condition", 5, 9, deck))
-	deck.Cards = append(deck.Cards, PickCard(grouped, "heavy_tank", 5, 7, deck))
-	deck.Cards = append(deck.Cards, PickCard(grouped, "semi_win_con", 0, 4, deck))
-	deck.Cards = append(deck.Cards, PickCard(grouped, "air_defense", 0, 5, deck))
-	deck.Cards = append(deck.Cards, PickCard(grouped, "air_defense", 0, 5, deck))
-	deck.Cards = append(deck.Cards, PickCard(grouped, "building", 0, 5, deck))
-	deck.Cards = append(deck.Cards, PickCard(grouped, "small_spell", 0, 3, deck))
-	deck.Cards = append(deck.Cards, PickCard(grouped, "big_spell", 0, 6, deck))
+	count, card = PickSplitCard(grouped, "heavy_tank", 5, 7, deck, count)
+	deck.Cards = append(deck.Cards, card)
+
+	count, card = PickSplitCard(grouped, "semi_win_con", 0, 4, deck, count)
+	deck.Cards = append(deck.Cards, card)
+
+	count, card = PickSplitCard(grouped, "semi_win_con", 0, 4, deck, count)
+	deck.Cards = append(deck.Cards, card)
+
+	count, card = PickSplitCard(grouped, "air_defense", 0, 5, deck, count)
+	deck.Cards = append(deck.Cards, card)
+
+	count, card = PickSplitCard(grouped, "air_defense", 0, 5, deck, count)
+	deck.Cards = append(deck.Cards, card)
+
+	count, card = PickSplitCard(grouped, "small_spell", 0, 3, deck, count)
+	deck.Cards = append(deck.Cards, card)
+
+	count, card = PickSplitCard(grouped, "big_spell", 0, 6, deck, count)
+	deck.Cards = append(deck.Cards, card)
 
 	return FinalizeDeck(deck)
 }

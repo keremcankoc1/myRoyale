@@ -9,7 +9,7 @@ import (
 
 func GetPlayerStats(playerTag string) (models.Player, error) {
 	playerTag = strings.ToUpper(playerTag)
-	url := "https://api.clashroyale.com/v1/players/%23" + playerTag
+	url := "https://proxy.royaleapi.dev/v1/players/%23" + playerTag
 
 	bodyBytes, err := client.Fetch(url)
 	if err != nil {
@@ -25,12 +25,19 @@ func GetPlayerStats(playerTag string) (models.Player, error) {
 	// Kartların resmi normal, evrim ve kahraman görsel URL'lerini hafızaya kaydet
 	for _, card := range player.Cards {
 		if card.IconUrls.Medium != "" {
-			models.CardIconCache[card.Name] = card.IconUrls
+			models.SetCardIcon(card.Name, card.IconUrls)
+		}
+		if card.Id > 0 {
+			models.SetCardID(card.Name, card.Id)
 		}
 	}
+
 	for _, card := range player.CurrentDeck {
 		if card.IconUrls.Medium != "" {
-			models.CardIconCache[card.Name] = card.IconUrls
+			models.SetCardIcon(card.Name, card.IconUrls)
+		}
+		if card.Id > 0 {
+			models.SetCardID(card.Name, card.Id)
 		}
 	}
 

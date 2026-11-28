@@ -30,8 +30,8 @@ func SeedCardCatalog(db *sql.DB) error {
 	}
 
 	query := `INSERT INTO card_catalog
-				(name, card_type, role, is_flying, targets_air, targets_only_builds, is_splash)
-			  VALUES(@p1, @p2, @p3, @p4, @p5, @p6, @p7)
+				(name, card_type, role, is_flying, targets_air, targets_only_builds, is_splash, is_split)
+			  VALUES(@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8)
 			 `
 
 	stmt, err := db.Prepare(query)
@@ -41,7 +41,7 @@ func SeedCardCatalog(db *sql.DB) error {
 	defer stmt.Close()
 
 	for _, card := range catalog {
-		_, err := stmt.Exec(card.Name, card.CardType, card.Role, card.IsFlying, card.TargetsAir, card.TargetsOnlyBuilds, card.IsSplash)
+		_, err := stmt.Exec(card.Name, card.CardType, card.Role, card.IsFlying, card.TargetsAir, card.TargetsOnlyBuilds, card.IsSplash, card.IsSplit)
 		if err != nil {
 			return err
 		}

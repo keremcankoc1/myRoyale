@@ -1,9 +1,9 @@
 :root {
-  /* Kraliyet Sarısı + Modern Açık Mavi + Beyaz Paleti */
+  /* Semantic Açık Tema Token'ları (Kraliyet Sarısı + Modern Açık Mavi + Slate) */
   --royal-gold: #f5b700;
   --royal-gold-light: #ffd54f;
   --royal-gold-soft: #fff8dc;
-  --royal-gold-dark: #c99200;
+  --royal-gold-dark: #b88200;
 
   --sky-blue: #0ea5e9;
   --sky-blue-light: #38bdf8;
@@ -15,11 +15,12 @@
   --surface: #f8fbff;
   --border: #d8e9f8;
   --text-main: #0f172a;
+  --text-secondary: #334155;
   --text-muted: #64748b;
 
   --evo-purple: #9333ea;
   --evo-purple-light: #f3e8ff;
-  --elixir-pink: #ec4899;
+  --elixir-pink: #db2777;
 
   --radius-lg: 20px;
   --radius-md: 14px;
@@ -39,6 +40,7 @@ body {
   background: linear-gradient(135deg, #f0f8ff 0%, #e0f2fe 55%, #fffbeb 100%);
   color: var(--text-main);
   min-height: 100vh;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .hidden {
@@ -55,9 +57,80 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 14px;
   position: sticky;
   top: 0;
   z-index: 50;
+}
+
+.mobile-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Açık / Koyu Tema Toggle Butonu */
+.theme-toggle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.15s;
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--sky-blue);
+  color: var(--sky-blue-dark);
+  background: var(--sky-blue-bg);
+  transform: translateY(-1px);
+}
+
+.theme-toggle-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.theme-toggle-btn .icon-sun {
+  display: none;
+}
+
+[data-theme="dark"] .theme-toggle-btn .icon-moon {
+  display: none;
+}
+
+[data-theme="dark"] .theme-toggle-btn .icon-sun {
+  display: block;
+}
+
+.landing-theme-btn {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  z-index: 60;
+  width: 42px;
+  height: 42px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.22);
+}
+
+.elixir-inline-icon {
+  width: 14px;
+  height: 16px;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: -2px;
+  flex-shrink: 0;
 }
 
 .brand {
@@ -68,9 +141,12 @@ body {
   user-select: none;
 }
 
-.brand-crown {
-  font-size: 1.7rem;
-  filter: drop-shadow(0 2px 4px rgba(245, 183, 0, 0.45));
+.brand-crown-svg {
+  width: 28px;
+  height: 24px;
+  display: block;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(201, 146, 0, 0.35));
 }
 
 .brand-text {
@@ -124,25 +200,72 @@ body {
   background: var(--sky-blue-dark);
 }
 
-/* ==================== AÇILIŞ EKRANI (LANDING) ==================== */
+/* ==================== AÇILIŞ EKRANI (LANDING — TAM EKRAN) ==================== */
 .landing-view {
-  min-height: calc(100vh - 68px);
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
+  position: relative;
+  overflow: hidden;
+  background: #0f172a;
+}
+
+/* Clash Royale Hareketli & Blurlu Arka Plan Fotoğrafı (Ken Burns Efekti) */
+.landing-bg-photo {
+  position: absolute;
+  inset: -32px;
+  background-image: url("images/landing-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  filter: blur(4px) saturate(1.1);
+  transform-origin: center center;
+  will-change: transform;
+  animation: kenBurnsRoyal 28s ease-in-out infinite alternate;
+  z-index: 0;
+}
+
+/* Arka plan karmaşasını bastıran ve ortadaki kartı öne çıkaran koyu lacivert katman */
+.landing-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    rgba(15, 23, 42, 0.38) 0%,
+    rgba(15, 23, 42, 0.56) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes kenBurnsRoyal {
+  0% {
+    transform: scale(1.06) translate(-2.2%, -1%);
+  }
+  50% {
+    transform: scale(1.14) translate(1.8%, 1.2%);
+  }
+  100% {
+    transform: scale(1.1) translate(2.4%, -1.4%);
+  }
 }
 
 .landing-card {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 560px;
   background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(16px);
-  border: 2px solid var(--white);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
   border-radius: 28px;
-  padding: 44px 36px;
+  padding: 44px 38px 36px;
   text-align: center;
-  box-shadow: 0 20px 50px rgba(14, 165, 233, 0.14), 0 4px 12px rgba(245, 183, 0, 0.12);
+  box-shadow:
+    0 28px 70px rgba(15, 23, 42, 0.45),
+    0 8px 24px rgba(15, 23, 42, 0.22);
 }
 
 .landing-badge {
@@ -153,34 +276,52 @@ body {
   font-weight: 700;
   padding: 6px 14px;
   border-radius: 999px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
   letter-spacing: 0.3px;
 }
 
 .landing-title {
-  font-size: 2.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  font-size: 2.65rem;
   font-weight: 800;
   letter-spacing: -1px;
-  margin-bottom: 12px;
+  line-height: 1.1;
+  margin-bottom: 14px;
   color: var(--text-main);
 }
 
+.landing-crown-svg {
+  width: 44px;
+  height: 37px;
+  display: block;
+  flex-shrink: 0;
+  transform: translateY(-2px);
+  filter: drop-shadow(0 3px 6px rgba(201, 146, 0, 0.35));
+}
+
 .landing-subtitle {
-  color: var(--text-muted);
+  color: #334155;
   font-size: 0.98rem;
-  line-height: 1.6;
-  margin-bottom: 30px;
+  font-weight: 500;
+  line-height: 1.55;
+  max-width: 440px;
+  margin: 0 auto 28px;
+  text-wrap: balance;
 }
 
 .tag-form {
   display: flex;
   gap: 10px;
-  align-items: stretch;
+  align-items: center;
 }
 
-/* Beyaz Tag Kutusu + Silik Placeholder */
+/* Beyaz Tag Kutusu + Silik Placeholder (Butonla piksel piksel eşit yükseklik) */
 .tag-input-wrapper {
   flex: 1;
+  height: 54px;
   display: flex;
   align-items: center;
   background: var(--white);
@@ -193,23 +334,24 @@ body {
 
 .tag-input-wrapper:focus-within {
   border-color: var(--sky-blue);
-  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15);
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.16);
 }
 
 .tag-hash {
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 800;
   color: var(--royal-gold-dark);
   margin-right: 8px;
+  line-height: 1;
 }
 
 .tag-input {
   width: 100%;
+  height: 100%;
   border: none;
   outline: none;
-  background: var(--white);
-  padding: 15px 0;
-  font-size: 1.15rem;
+  background: transparent;
+  font-size: 1.12rem;
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -218,14 +360,15 @@ body {
 }
 
 .tag-input::placeholder {
-  color: #cbd5e1;
+  color: #94a3b8;
   font-weight: 600;
   letter-spacing: 1.5px;
 }
 
 .btn-royal {
-  background: linear-gradient(135deg, var(--royal-gold), var(--royal-gold-light));
-  color: #422b00;
+  height: 54px;
+  background: linear-gradient(135deg, #f5b700, #fbbf24);
+  color: #3b2400;
   border: none;
   border-radius: var(--radius-md);
   padding: 0 24px;
@@ -233,20 +376,146 @@ body {
   font-weight: 800;
   font-family: inherit;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  box-shadow: 0 6px 18px rgba(245, 183, 0, 0.35);
-  transition: transform 0.15s, box-shadow 0.15s;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(201, 146, 0, 0.26);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
 .btn-royal:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(245, 183, 0, 0.45);
+  background: linear-gradient(135deg, #e5a800, #f5b700);
+  box-shadow: 0 8px 18px rgba(180, 123, 0, 0.32);
 }
 
 .btn-royal:active {
   transform: translateY(0);
+  box-shadow: 0 3px 8px rgba(180, 123, 0, 0.24);
+}
+
+/* Madde Madde Özellik Listesi (Ortalı blok içinde sola hizalı maddeler) */
+.landing-features {
+  list-style: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px auto 26px;
+  padding: 0;
+  text-align: left;
+  max-width: 100%;
+}
+
+.landing-features li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.feature-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--sky-blue), var(--royal-gold));
+  flex-shrink: 0;
+}
+
+/* Input altı yardımcı aksiyonlar */
+.landing-helpers {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.84rem;
+}
+
+.helper-link {
+  background: none;
+  border: none;
+  border-bottom: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: color 0.16s ease;
+}
+
+.helper-info-svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.helper-link:hover {
+  color: var(--sky-blue-dark);
+}
+
+.helper-dot {
+  color: #cbd5e1;
+  user-select: none;
+}
+
+.helper-sample-btn {
+  background: var(--sky-blue-bg);
+  color: var(--sky-blue-dark);
+  border: 1px solid #bae6fd;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.helper-sample-btn:hover {
+  background: var(--sky-blue-soft);
+  border-color: var(--sky-blue-light);
+  transform: translateY(-1px);
+}
+
+.tag-help-popover {
+  margin-top: 14px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 0.83rem;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.tag-help-popover strong {
+  display: block;
+  color: var(--text-main);
+  margin-bottom: 4px;
+  font-size: 0.85rem;
+}
+
+.tag-help-popover code {
+  background: var(--royal-gold-soft);
+  color: var(--royal-gold-dark);
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
 }
 
 /* ==================== DASHBOARD DÜZENİ ==================== */
@@ -349,13 +618,29 @@ body {
   box-shadow: 0 6px 14px rgba(14, 165, 233, 0.28);
 }
 
-.nav-icon {
-  font-size: 1.15rem;
+.nav-svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.btn-svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.ui-svg {
+  width: 15px;
+  height: 15px;
+  display: inline-block;
+  vertical-align: -2px;
+  flex-shrink: 0;
 }
 
 .btn-outline-sm {
   width: 100%;
-  padding: 10px;
+  padding: 10px 12px;
   border-radius: var(--radius-sm);
   border: 1.5px solid var(--border);
   background: var(--white);
@@ -363,6 +648,10 @@ body {
   font-family: inherit;
   font-weight: 700;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   transition: all 0.18s;
 }
 
@@ -403,7 +692,7 @@ body {
 
 /* ==================== PROFİL EKRANI ==================== */
 .profile-hero {
-  background: linear-gradient(120deg, var(--sky-blue) 0%, #38bdf8 60%, var(--royal-gold) 140%);
+  background: linear-gradient(125deg, #0284c7 0%, #0ea5e9 46%, #1e3a8a 100%);
   color: var(--white);
   border-radius: var(--radius-lg);
   padding: 28px 30px;
@@ -413,7 +702,7 @@ body {
   flex-wrap: wrap;
   gap: 20px;
   margin-bottom: 24px;
-  box-shadow: 0 14px 32px rgba(14, 165, 233, 0.22);
+  box-shadow: 0 14px 32px rgba(2, 132, 199, 0.26);
 }
 
 .hero-name {
@@ -426,16 +715,19 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .hero-pill {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.18);
   backdrop-filter: blur(6px);
   padding: 5px 12px;
   border-radius: 999px;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .hero-trophies {
@@ -444,14 +736,23 @@ body {
   padding: 16px 24px;
   border-radius: var(--radius-md);
   text-align: center;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
   border-bottom: 4px solid var(--royal-gold);
 }
 
 .hero-trophies-val {
-  font-size: 1.8rem;
+  font-size: 1.75rem;
   font-weight: 800;
   color: var(--royal-gold-dark);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-trophies-val .ui-svg {
+  width: 24px;
+  height: 24px;
+  color: var(--royal-gold);
 }
 
 .hero-trophies-lbl {
@@ -459,11 +760,13 @@ body {
   font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
+  margin-top: 2px;
 }
 
+/* Simetrik 4x2 İstatistik Izgarası */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -473,7 +776,11 @@ body {
   border-radius: var(--radius-md);
   padding: 18px 20px;
   box-shadow: var(--shadow-card);
-  transition: transform 0.15s;
+  transition: transform 0.15s, border-color 0.15s;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 102px;
 }
 
 .stat-card:hover {
@@ -482,7 +789,7 @@ body {
 }
 
 .stat-label {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -490,10 +797,65 @@ body {
 }
 
 .stat-value {
-  font-size: 1.5rem;
+  font-size: 1.42rem;
   font-weight: 800;
   color: var(--text-main);
-  margin-top: 6px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stat-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-icon.gold {
+  background: var(--royal-gold-soft);
+  color: var(--royal-gold-dark);
+}
+
+.stat-icon.blue {
+  background: var(--sky-blue-bg);
+  color: var(--sky-blue-dark);
+}
+
+.stat-icon .ui-svg {
+  width: 17px;
+  height: 17px;
+}
+
+.stat-win {
+  color: #16a34a;
+}
+
+.stat-sep {
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.stat-loss {
+  color: #dc2626;
+}
+
+.fav-card-value {
+  gap: 10px;
+  font-size: 1.25rem;
+}
+
+.fav-card-thumb {
+  width: 36px;
+  height: 44px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.2));
 }
 
 .stat-card.gold-accent {
@@ -507,7 +869,8 @@ body {
 /* ==================== DESTE VE KART IZGARASI ==================== */
 .deck-summary-bar {
   display: flex;
-  gap: 14px;
+  align-items: center;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -515,15 +878,24 @@ body {
   background: var(--white);
   border: 1.5px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 10px 18px;
-  display: flex;
+  padding: 9px 15px;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-muted);
   box-shadow: var(--shadow-card);
 }
 
+.summary-pill span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .summary-pill strong {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 800;
 }
 
@@ -531,8 +903,41 @@ body {
   color: var(--elixir-pink);
 }
 
+.summary-pill.cycle strong {
+  color: var(--sky-blue-dark);
+}
+
 .summary-pill.level strong {
   color: var(--royal-gold-dark);
+}
+
+.btn-copy-deck {
+  background: linear-gradient(135deg, var(--sky-blue), var(--sky-blue-dark));
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.28);
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.btn-copy-deck:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 7px 16px rgba(14, 165, 233, 0.35);
+}
+
+.btn-copy-deck.copied,
+.btn-copy-sm.copied {
+  background: linear-gradient(135deg, #16a34a, #15803d) !important;
+  color: var(--white) !important;
+  border-color: #16a34a !important;
 }
 
 .deck-grid {
@@ -569,6 +974,12 @@ body {
   box-shadow: 0 12px 28px rgba(14, 165, 233, 0.16);
 }
 
+.archetype-deck-card.single-focus {
+  flex: 0 1 740px;
+  width: 100%;
+  max-width: 740px;
+}
+
 .archetype-deck-header {
   display: flex;
   align-items: center;
@@ -576,17 +987,31 @@ body {
   gap: 8px;
   padding-bottom: 8px;
   border-bottom: 1.5px solid var(--border);
+  flex-wrap: wrap;
 }
 
 .archetype-deck-title {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   min-width: 0;
 }
 
 .archetype-icon {
-  font-size: 1.15rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--sky-blue-bg);
+  color: var(--sky-blue-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.archetype-icon .ui-svg {
+  width: 16px;
+  height: 16px;
 }
 
 .archetype-deck-title h3 {
@@ -602,17 +1027,26 @@ body {
 .archetype-stats {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
+  flex-wrap: wrap;
 }
 
 .mini-pill {
   padding: 3px 8px;
   border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
   background: var(--surface);
   border: 1.5px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mini-pill .ui-svg {
+  width: 12px;
+  height: 12px;
 }
 
 .mini-pill.elixir {
@@ -627,47 +1061,127 @@ body {
   background: var(--royal-gold-soft);
 }
 
+.mini-pill.fit {
+  color: #0f766e;
+  border-color: #99f6e4;
+  background: #f0fdfa;
+}
+
+.btn-copy-sm {
+  background: var(--sky-blue-bg);
+  color: var(--sky-blue-dark);
+  border: 1.5px solid #bae6fd;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s;
+}
+
+.btn-copy-sm .ui-svg {
+  width: 12px;
+  height: 12px;
+}
+
+.btn-copy-sm:hover {
+  background: var(--sky-blue);
+  border-color: var(--sky-blue);
+  color: var(--white);
+}
+
+.mini-pill.cycle {
+  color: var(--sky-blue-dark);
+  border-color: #bae6fd;
+  background: var(--sky-blue-bg);
+}
+
+.btn-copy-sm.btn-copy-primary {
+  background: linear-gradient(135deg, var(--sky-blue), var(--sky-blue-dark));
+  border-color: var(--sky-blue-dark);
+  color: var(--white);
+  padding: 4px 11px;
+}
+
+.btn-copy-sm.btn-copy-primary:hover {
+  filter: brightness(1.06);
+}
+
+.archetype-deck-card.active-deck-frame {
+  flex: none;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
 .deck-grid.compact {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
+  gap: 8px;
 }
 
 .deck-grid.compact .cr-card {
-  padding: 7px 5px 7px;
-  border-radius: 9px;
+  padding: 16px 5px 8px;
+  border-radius: 10px;
   border-width: 1.5px;
   min-width: 0;
 }
 
+.deck-grid.compact .cr-card.is-interactive {
+  cursor: pointer;
+}
+
+.deck-grid.compact .cr-card.is-selected {
+  border-color: var(--sky-blue);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22);
+}
+
+.deck-grid.compact .slot-tag {
+  font-size: 9px;
+  padding: 1px 7px;
+  letter-spacing: 0.3px;
+}
+
 .deck-grid.compact .card-elixir {
-  width: 20px;
-  height: 20px;
-  font-size: 0.68rem;
-  top: 5px;
-  left: 5px;
+  width: 18px;
+  height: 21px;
+  font-size: 0.62rem;
+  top: 4px;
+  left: 4px;
 }
 
 .deck-grid.compact .card-evo-badge,
 .deck-grid.compact .card-hero-badge {
-  top: 5px;
-  right: 5px;
-  font-size: 0.5rem;
-  padding: 2px 4px;
+  top: 4px;
+  right: 4px;
+  font-size: 0.48rem;
+  padding: 1.5px 4.5px;
   letter-spacing: 0.2px;
 }
 
 .deck-grid.compact .card-img-wrap {
   width: 56px;
   height: 68px;
-  margin: 2px 0 4px;
+  margin: 4px 0 5px;
 }
 
 .deck-grid.compact .card-name {
-  font-size: 0.69rem;
-  margin-bottom: 3px;
+  font-size: 11px;
   line-height: 1.15;
-  word-break: break-word;
+  min-height: 2.3em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+  margin-bottom: 4px;
+  padding: 0 2px;
 }
 
 .deck-grid.compact .card-meta-row {
@@ -675,24 +1189,43 @@ body {
 }
 
 .deck-grid.compact .level-badge {
-  font-size: 0.6rem;
-  padding: 1px 4px;
-}
-
-.deck-grid.compact .role-badge {
-  font-size: 0.56rem;
-  padding: 1px 4px;
-}
-
-.deck-grid.compact .score-badge {
-  margin-top: 3px;
-  font-size: 0.58rem;
+  font-size: 0.62rem;
   padding: 1px 5px;
+}
+
+/* Kart altı dokunma / seçim rol bilgi çubuğu */
+.deck-role-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 12px;
+  font-size: 0.8rem;
+  color: var(--text-main);
+}
+
+.role-bar-pill {
+  background: var(--sky-blue-soft);
+  color: var(--sky-blue-dark);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.role-bar-meta {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
 }
 
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
   gap: 16px;
 }
 
@@ -701,18 +1234,57 @@ body {
   background: var(--white);
   border: 2px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 14px 12px 12px;
+  padding: 14px 10px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: space-between;
   position: relative;
   box-shadow: var(--shadow-card);
   transition: transform 0.18s, box-shadow 0.18s;
+  overflow: hidden;
+}
+
+.cards-grid .cr-card {
+  min-height: 224px;
 }
 
 .cr-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 12px 24px rgba(14, 165, 233, 0.14);
+}
+
+/* İlk 3 Slot Etiketi (Aktif Deste) */
+.slot-tag {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  padding: 2px 9px;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  background: #e2e8f0;
+  color: #475569;
+  z-index: 3;
+}
+
+.slot-tag.slot-1 {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.slot-tag.slot-2 {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.slot-tag.slot-3 {
+  background: #e0f2fe;
+  color: #0369a1;
 }
 
 .cr-card.is-evo {
@@ -733,30 +1305,41 @@ body {
   right: 10px;
   background: linear-gradient(135deg, var(--royal-gold), var(--royal-gold-dark));
   color: var(--white);
-  font-size: 0.68rem;
+  font-size: 0.65rem;
   font-weight: 800;
-  padding: 3px 8px;
+  padding: 3px 7px;
   border-radius: 999px;
   letter-spacing: 0.4px;
   z-index: 2;
 }
 
+/* İksir Damlası (Gerçek Clash Royale Görseli) */
 .card-elixir {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 8px;
+  left: 8px;
   width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ec4899, #db2777);
-  color: var(--white);
-  font-weight: 800;
-  font-size: 0.85rem;
+  height: 32px;
+  background: url("images/elixir-drop.png") center / contain no-repeat;
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.84rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 3px 8px rgba(236, 72, 153, 0.4);
+  padding-top: 3px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.7);
+  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.35));
   z-index: 2;
+}
+
+.deck-grid.compact .card-elixir {
+  width: 21px;
+  height: 24px;
+  font-size: 0.68rem;
+  padding-top: 2px;
+  top: 4px;
+  left: 4px;
 }
 
 .card-evo-badge {
@@ -765,21 +1348,21 @@ body {
   right: 10px;
   background: linear-gradient(135deg, #9333ea, #a855f7);
   color: var(--white);
-  font-size: 0.68rem;
+  font-size: 0.65rem;
   font-weight: 800;
-  padding: 3px 8px;
+  padding: 3px 7px;
   border-radius: 999px;
   letter-spacing: 0.4px;
   z-index: 2;
 }
 
 .card-img-wrap {
-  width: 106px;
-  height: 126px;
+  width: 102px;
+  height: 120px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 6px 0 8px;
+  margin: 10px 0 6px;
 }
 
 .card-img {
@@ -791,47 +1374,110 @@ body {
 
 .card-name {
   font-weight: 800;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   text-align: center;
   color: var(--text-main);
   margin-bottom: 6px;
+  line-height: 1.2;
 }
 
 .card-meta-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 5px;
+  flex-wrap: nowrap;
+  width: 100%;
+  max-width: 100%;
 }
 
 .level-badge {
   background: var(--royal-gold-soft);
   color: var(--royal-gold-dark);
   border: 1px solid #fde68a;
-  font-size: 0.76rem;
+  font-size: 0.7rem;
   font-weight: 800;
-  padding: 2px 8px;
+  padding: 2px 6px;
   border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .role-badge {
   background: var(--sky-blue-bg);
   color: var(--sky-blue-dark);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  padding: 2px 8px;
+  padding: 2px 6px;
   border-radius: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 105px;
 }
 
-.score-badge {
-  margin-top: 6px;
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: #0f766e;
-  background: #ccfbf1;
-  padding: 2px 8px;
+/* Koleksiyon Arama & Sıralama Çubuğu */
+.collection-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.collection-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--white);
+  border: 1.5px solid var(--border);
   border-radius: 999px;
+  padding: 7px 14px;
+  color: var(--text-muted);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.collection-search:focus-within {
+  border-color: var(--sky-blue);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+}
+
+.collection-search input {
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-main);
+  width: 170px;
+  background: transparent;
+}
+
+.collection-sort {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-main);
+  cursor: pointer;
+  outline: none;
+}
+
+.collection-sort:focus {
+  border-color: var(--sky-blue);
+}
+
+.empty-cards-msg {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+  font-weight: 700;
+  background: var(--white);
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius-md);
 }
 
 /* Koleksiyon Filtre Çubuğu */
@@ -846,13 +1492,21 @@ body {
   background: var(--white);
   border: 1.5px solid var(--border);
   color: var(--text-muted);
-  padding: 7px 14px;
+  padding: 7px 13px;
   border-radius: 999px;
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: 0.81rem;
   font-weight: 700;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   transition: all 0.15s;
+}
+
+.filter-btn .ui-svg {
+  width: 13px;
+  height: 13px;
 }
 
 .filter-btn.active,
@@ -900,14 +1554,137 @@ body {
   }
 }
 
-/* Responsive */
-@media (max-width: 760px) {
-  .archetype-deck-card {
-    flex: 1 1 100%;
-    width: 100%;
-  }
+/* ==================== OYUNA KOPYALA (QR) MODALI ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 200;
 }
 
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  background: var(--white);
+  border-radius: 24px;
+  padding: 28px 26px 24px;
+  text-align: center;
+  box-shadow: 0 28px 65px rgba(15, 23, 42, 0.35);
+  border: 1.5px solid var(--border);
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.modal-close:hover {
+  background: #e2e8f0;
+  color: var(--text-main);
+}
+
+.modal-badge {
+  display: inline-block;
+  background: var(--sky-blue-soft);
+  color: var(--sky-blue-dark);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.modal-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.modal-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin-bottom: 18px;
+}
+
+.qr-box {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.qr-box img {
+  width: 200px;
+  height: 200px;
+  display: block;
+  border-radius: 8px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.modal-btn {
+  flex: 1;
+  height: 44px;
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.btn-outline-modal {
+  background: var(--white);
+  color: var(--sky-blue-dark);
+  border: 1.5px solid #bae6fd;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-outline-modal:hover {
+  background: var(--sky-blue-bg);
+  border-color: var(--sky-blue);
+}
+
+.btn-outline-modal.copied {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: var(--white);
+}
+
+.mobile-home-btn {
+  display: none;
+}
+
+/* Responsive */
 @media (max-width: 960px) {
   .dashboard-layout {
     flex-direction: column;
@@ -926,5 +1703,684 @@ body {
   }
   .deck-grid:not(.compact) {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ==================== MOBİL ÖZEL DÜZEN (<= 768px — Masaüstüne Dokunmaz) ==================== */
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
+  /* 1. ÜST BAR (2 Satır: Logo + Ana Sayfa | Tam Genişlik Arama — Scroll'da yapışmaz, yer açar) */
+  .topbar {
+    position: static;
+    height: auto;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    row-gap: 10px;
+    column-gap: 8px;
+  }
+
+  .brand {
+    order: 1;
+  }
+
+  .brand-text {
+    font-size: 1.28rem;
+  }
+
+  .mobile-top-actions {
+    order: 2;
+    margin-left: auto;
+    gap: 6px;
+  }
+
+  .topbar-theme-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .mobile-home-btn {
+    display: inline-flex;
+    align-items: center;
+    background: var(--sky-blue-bg);
+    color: var(--sky-blue-dark);
+    border: 1.5px solid #bae6fd;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .topbar-right {
+    order: 3;
+    width: 100%;
+  }
+
+  .mini-search {
+    width: 100%;
+    padding: 4px 6px 4px 12px;
+  }
+
+  .mini-search input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+
+  /* 1b. STICKY YATAY SEKME MENÜSÜ (Mini profil kutusu sadece mobilde gizli) */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 45;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 8px 14px;
+    gap: 0;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  }
+
+  .sidebar-player-box,
+  .nav-label,
+  .sidebar-footer {
+    display: none;
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .sidebar-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-item {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+    padding: 8px 12px;
+    font-size: 0.83rem;
+    gap: 7px;
+  }
+
+  .nav-svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .main-content {
+    padding: 16px 14px 28px;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .section-header {
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+
+  .section-title {
+    font-size: 1.28rem;
+  }
+
+  .section-subtitle {
+    font-size: 0.8rem;
+  }
+
+  /* 2. ANA SAYFA (LANDING — Alt Alta Tam Genişlik Input + Buton) */
+  .landing-card {
+    padding: 28px 20px 24px;
+    border-radius: 22px;
+  }
+
+  .landing-title {
+    font-size: 2.1rem;
+  }
+
+  .landing-crown-svg {
+    width: 36px;
+    height: 30px;
+  }
+
+  .landing-subtitle {
+    font-size: 0.9rem;
+    margin-bottom: 22px;
+  }
+
+  .tag-form {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .tag-input-wrapper {
+    width: 100%;
+    min-height: 52px;
+    height: 52px;
+    padding: 0 16px;
+  }
+
+  .tag-input {
+    font-size: 16px;
+  }
+
+  .btn-royal {
+    width: 100%;
+    min-height: 52px;
+    height: 52px;
+  }
+
+  .landing-features li {
+    font-size: 0.86rem;
+  }
+
+  .helper-dot {
+    display: none;
+  }
+
+  /* 3. HESAP BİLGİLERİ (Eşit Yükseklik 2'li Grid + Satır Kırmayan Sayılar) */
+  .profile-hero {
+    padding: 18px 16px;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .hero-name {
+    font-size: 1.55rem;
+  }
+
+  .hero-trophies {
+    width: 100%;
+    padding: 12px 16px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 13px 12px;
+    min-height: 92px;
+    height: 100%;
+  }
+
+  .stat-label {
+    font-size: 0.68rem;
+  }
+
+  .stat-value {
+    font-size: 1.02rem;
+    margin-top: 6px;
+    gap: 6px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .stat-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+  }
+
+  .stat-icon .ui-svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .fav-card-value {
+    font-size: 0.94rem;
+    gap: 7px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .fav-card-value span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fav-card-thumb {
+    width: 28px;
+    height: 34px;
+  }
+
+  /* 4 & 5. ORTAK KOMPAKT 4x2 DESTE KARTI (Aktif Deste + Önerilen Desteler) */
+  .active-deck-header {
+    gap: 8px;
+  }
+
+  .active-deck-stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .active-deck-stats .mini-pill {
+    justify-content: center;
+    padding: 5px 6px;
+    font-size: 0.74rem;
+  }
+
+  .active-deck-stats .btn-copy-primary {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: center;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
+
+  /* TEK SATIR YATAY KAYDIRMALI FİLTRE ÇUBUĞU (Arketip + 14 Kategori) */
+  .filter-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    margin-bottom: 14px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 6px 11px;
+    font-size: 0.78rem;
+  }
+
+  .archetype-deck-card {
+    flex: 1 1 100%;
+    width: 100%;
+    padding: 12px 10px;
+    gap: 8px;
+  }
+
+  .archetype-deck-title h3 {
+    font-size: 0.95rem;
+  }
+
+  .deck-grid.compact {
+    gap: 5px;
+  }
+
+  .deck-grid.compact .cr-card {
+    padding: 14px 3px 6px;
+  }
+
+  .deck-grid.compact .slot-tag {
+    font-size: 8.5px;
+    padding: 1px 5px;
+  }
+
+  .deck-grid.compact .card-elixir {
+    width: 16px;
+    height: 19px;
+    font-size: 0.58rem;
+    top: 3px;
+    left: 3px;
+  }
+
+  .deck-grid.compact .card-evo-badge,
+  .deck-grid.compact .card-hero-badge {
+    top: 3px;
+    right: 3px;
+    font-size: 7.5px;
+    padding: 1px 3.5px;
+  }
+
+  .deck-grid.compact .card-img-wrap {
+    width: 46px;
+    height: 55px;
+    margin: 5px 0 3px;
+  }
+
+  .deck-grid.compact .card-name {
+    font-size: 10.5px;
+    line-height: 1.15;
+    min-height: 2.3em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: normal;
+    overflow-wrap: break-word;
+    hyphens: none;
+    padding: 0 1px;
+    margin-bottom: 3px;
+  }
+
+  .deck-grid.compact .level-badge {
+    font-size: 0.58rem;
+    padding: 1px 4px;
+  }
+
+  /* 6. KART KOLEKSİYONU (Yan Yana Arama+Sırala + 3 Sütunlu Kompakt Grid) */
+  .collection-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .collection-search {
+    width: 100%;
+    padding: 7px 10px;
+    gap: 6px;
+  }
+
+  .collection-search input {
+    width: 100%;
+    min-width: 0;
+    font-size: 0.8rem;
+  }
+
+  .collection-sort {
+    width: 100%;
+    min-width: 0;
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+
+  .cards-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .cards-grid .cr-card {
+    min-height: 156px;
+    padding: 8px 4px 7px;
+    border-radius: 10px;
+    border-width: 1.5px;
+  }
+
+  .cards-grid .card-elixir {
+    width: 18px;
+    height: 21px;
+    font-size: 0.62rem;
+    top: 4px;
+    left: 4px;
+  }
+
+  .cards-grid .card-evo-badge,
+  .cards-grid .card-hero-badge {
+    top: 4px;
+    right: 4px;
+    font-size: 8px;
+    padding: 1.5px 4px;
+  }
+
+  .cards-grid .card-img-wrap {
+    width: 58px;
+    height: 68px;
+    margin: 10px 0 3px;
+  }
+
+  .cards-grid .card-name {
+    font-size: 11px;
+    line-height: 1.15;
+    min-height: 2.3em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: normal;
+    overflow-wrap: break-word;
+    margin-bottom: 3px;
+  }
+
+  .cards-grid .card-meta-row {
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+
+  .cards-grid .level-badge {
+    font-size: 9.5px;
+    padding: 1px 4px;
+  }
+
+  .cards-grid .role-badge {
+    font-size: 9px;
+    padding: 1px 4px;
+    max-width: 100%;
+  }
+}
+
+/* ==================== KOYU TEMA (DARK MODE — DERİN SLATE / LACİVERT) ==================== */
+[data-theme="dark"] {
+  --white: #1e293b;
+  --surface: #162033;
+  --border: #334155;
+  --text-main: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --sky-blue-bg: rgba(14, 165, 233, 0.14);
+  --sky-blue-soft: rgba(56, 189, 248, 0.18);
+  --sky-blue-dark: #38bdf8;
+
+  --royal-gold-soft: rgba(245, 183, 0, 0.16);
+  --royal-gold-dark: #fbbf24;
+
+  --elixir-pink: #f472b6;
+  --shadow-soft: 0 10px 30px rgba(2, 6, 23, 0.45);
+  --shadow-card: 0 4px 16px rgba(2, 6, 23, 0.35);
+}
+
+[data-theme="dark"] body {
+  background: linear-gradient(135deg, #0b1120 0%, #0f172a 55%, #111827 100%);
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .topbar {
+  background: rgba(15, 23, 42, 0.92);
+  border-bottom-color: #334155;
+}
+
+[data-theme="dark"] .brand-text {
+  background: linear-gradient(90deg, #38bdf8, #fbbf24);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme="dark"] .sidebar {
+  background: #131c2e;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .sidebar-player-box {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(245, 183, 0, 0.12));
+  border-color: #334155;
+}
+
+[data-theme="dark"] .landing-bg-overlay {
+  background: radial-gradient(
+    circle at center,
+    rgba(2, 6, 23, 0.56) 0%,
+    rgba(2, 6, 23, 0.78) 100%
+  );
+}
+
+[data-theme="dark"] .landing-card {
+  background: rgba(15, 23, 42, 0.86);
+  border-color: rgba(148, 163, 184, 0.28);
+  box-shadow: 0 28px 70px rgba(2, 6, 23, 0.65);
+}
+
+[data-theme="dark"] .landing-theme-btn {
+  background: rgba(15, 23, 42, 0.82);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .tag-input-wrapper,
+[data-theme="dark"] .mini-search,
+[data-theme="dark"] .collection-search,
+[data-theme="dark"] .collection-sort {
+  background: #0f172a;
+  border-color: #334155;
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .tag-input::placeholder,
+[data-theme="dark"] .mini-search input::placeholder,
+[data-theme="dark"] .collection-search input::placeholder {
+  color: #64748b;
+}
+
+[data-theme="dark"] .tag-help-popover {
+  background: #0f172a;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .helper-sample-btn,
+[data-theme="dark"] .mobile-home-btn,
+[data-theme="dark"] .btn-copy-sm {
+  background: rgba(14, 165, 233, 0.16);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+}
+
+[data-theme="dark"] .profile-hero {
+  background: linear-gradient(125deg, #0369a1 0%, #0284c7 45%, #1e1b4b 100%);
+  box-shadow: 0 14px 32px rgba(2, 6, 23, 0.45);
+}
+
+[data-theme="dark"] .hero-trophies {
+  background: #0f172a;
+  border-bottom-color: #f5b700;
+}
+
+[data-theme="dark"] .stat-win {
+  color: #4ade80;
+}
+
+[data-theme="dark"] .stat-loss {
+  color: #f87171;
+}
+
+[data-theme="dark"] .stat-sep {
+  color: #475569;
+}
+
+[data-theme="dark"] .archetype-deck-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .cr-card {
+  background: #162033;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .cr-card.is-evo {
+  border-color: #a855f7;
+  background: linear-gradient(180deg, #1b1736 45%, #2b184a 100%);
+  box-shadow: 0 6px 20px rgba(168, 85, 247, 0.25);
+}
+
+[data-theme="dark"] .cr-card.is-hero {
+  border-color: #f5b700;
+  background: linear-gradient(180deg, #211d14 45%, #362a10 100%);
+  box-shadow: 0 6px 20px rgba(245, 183, 0, 0.22);
+}
+
+[data-theme="dark"] .level-badge {
+  background: rgba(245, 183, 0, 0.16);
+  color: #fde047;
+  border-color: rgba(250, 204, 21, 0.35);
+}
+
+[data-theme="dark"] .role-badge {
+  background: rgba(14, 165, 233, 0.16);
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .slot-tag.slot-1 {
+  background: rgba(168, 85, 247, 0.28);
+  color: #e9d5ff;
+}
+
+[data-theme="dark"] .slot-tag.slot-2 {
+  background: rgba(245, 183, 0, 0.26);
+  color: #fef08a;
+}
+
+[data-theme="dark"] .slot-tag.slot-3 {
+  background: rgba(14, 165, 233, 0.26);
+  color: #bae6fd;
+}
+
+[data-theme="dark"] .mini-pill.elixir {
+  background: rgba(236, 72, 153, 0.16);
+  border-color: rgba(244, 114, 182, 0.35);
+  color: #f9a8d4;
+}
+
+[data-theme="dark"] .mini-pill.level {
+  background: rgba(245, 183, 0, 0.16);
+  border-color: rgba(250, 204, 21, 0.35);
+  color: #fde047;
+}
+
+[data-theme="dark"] .mini-pill.cycle {
+  background: rgba(14, 165, 233, 0.16);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .mini-pill.fit {
+  background: rgba(20, 184, 166, 0.16);
+  border-color: rgba(45, 212, 191, 0.35);
+  color: #5eead4;
+}
+
+[data-theme="dark"] .modal-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .qr-box {
+  background: #ffffff;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .btn-outline-modal {
+  background: #0f172a;
+  border-color: #334155;
+  color: #38bdf8;
+}
+
+[data-theme="dark"] .error-banner {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+}
+
+@media (max-width: 768px) {
+  [data-theme="dark"] .sidebar {
+    background: rgba(15, 23, 42, 0.96);
   }
 }

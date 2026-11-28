@@ -7,13 +7,42 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=12" />
+  <script>
+    (function () {
+      var saved = localStorage.getItem("myroyale-theme");
+      if (saved === "dark" || saved === "light") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    })();
+  </script>
 </head>
 <body>
-  <!-- Üst Sabit Marka Çubuğu -->
-  <header class="topbar">
+  <!-- Üst Sabit Marka Çubuğu (Sadece Dashboard'da görünür) -->
+  <header class="topbar hidden" id="topbar">
     <div class="brand" id="brandHome" title="Ana Ekrana Dön">
-      <span class="brand-crown">👑</span><span class="brand-text">myRoyale</span>
+      <svg class="brand-crown-svg" viewBox="0 0 36 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="crownGradNav" x1="0" y1="0" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffd54f" />
+            <stop offset="55%" stop-color="#f5b700" />
+            <stop offset="100%" stop-color="#c99200" />
+          </linearGradient>
+        </defs>
+        <path d="M4 23L2 8.5L11.5 14.5L18 4L24.5 14.5L34 8.5L32 23H4Z" fill="url(#crownGradNav)" stroke="#b47b00" stroke-width="1.6" stroke-linejoin="round" />
+        <rect x="4" y="24.5" width="28" height="3.5" rx="1.75" fill="#d99b00" />
+        <circle cx="18" cy="3.5" r="2.2" fill="#ffe066" />
+        <circle cx="2.2" cy="7.8" r="1.8" fill="#ffe066" />
+        <circle cx="33.8" cy="7.8" r="1.8" fill="#ffe066" />
+      </svg>
+      <span class="brand-text">myRoyale</span>
+    </div>
+    <div class="mobile-top-actions">
+      <button type="button" class="theme-toggle-btn topbar-theme-btn" id="topbarThemeToggle" title="Tema Değiştir" aria-label="Tema Değiştir">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+      <button type="button" class="mobile-home-btn" id="mobileHomeBtn">← Ana Sayfa</button>
     </div>
     <div class="topbar-right hidden" id="topbarSearch">
       <div class="mini-search">
@@ -24,14 +53,48 @@
     </div>
   </header>
 
-  <!-- 1. AÇILIŞ EKRANI (TAG GİRME) -->
+  <!-- 1. AÇILIŞ EKRANI (TAG GİRME — TAM EKRAN FULL-BLEED) -->
   <main class="landing-view" id="landingView">
+    <div class="landing-bg-photo" aria-hidden="true"></div>
+    <div class="landing-bg-overlay" aria-hidden="true"></div>
+    <button type="button" class="theme-toggle-btn landing-theme-btn" id="landingThemeToggle" title="Tema Değiştir" aria-label="Tema Değiştir">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
     <div class="landing-card">
       <div class="landing-badge">Clash Royale Analitik & Deste Motoru</div>
-      <h1 class="landing-title">👑myRoyale</h1>
-      <p class="landing-subtitle">
-        Oyuncu etiketini gir; profil istatistiklerini, aktif desteni, kart koleksiyonunu ve senin için özel üretilen en güçlü desteyi anında gör.
-      </p>
+      <h1 class="landing-title">
+        <svg class="landing-crown-svg" viewBox="0 0 36 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="crownGradHero" x1="0" y1="0" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffe066" />
+              <stop offset="50%" stop-color="#f5b700" />
+              <stop offset="100%" stop-color="#c99200" />
+            </linearGradient>
+          </defs>
+          <path d="M4 23L2 8.5L11.5 14.5L18 4L24.5 14.5L34 8.5L32 23H4Z" fill="url(#crownGradHero)" stroke="#a87300" stroke-width="1.6" stroke-linejoin="round" />
+          <rect x="4" y="24.5" width="28" height="3.5" rx="1.75" fill="#c99200" />
+          <circle cx="18" cy="3.5" r="2.2" fill="#fff099" />
+          <circle cx="2.2" cy="7.8" r="1.8" fill="#fff099" />
+          <circle cx="33.8" cy="7.8" r="1.8" fill="#fff099" />
+        </svg>
+        <span>myRoyale</span>
+      </h1>
+
+      <ul class="landing-features">
+        <li>
+          <span class="feature-dot"></span>
+          <span>Profil istatistiklerini ve güncel kupanı incele</span>
+        </li>
+        <li>
+          <span class="feature-dot"></span>
+          <span>Kart koleksiyonunu ve seviyelerini filtrele</span>
+        </li>
+        <li>
+          <span class="feature-dot"></span>
+          <span>Sana özel 7 farklı arketipte deste önerisi al</span>
+        </li>
+      </ul>
 
       <form class="tag-form" id="landingForm">
         <div class="tag-input-wrapper">
@@ -52,6 +115,26 @@
         </button>
       </form>
 
+      <div class="landing-helpers">
+        <button type="button" class="helper-link" id="tagHelpBtn">
+          <svg class="helper-info-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span>Oyuncu etiketimi nerede bulurum?</span>
+        </button>
+        <span class="helper-dot">•</span>
+        <button type="button" class="helper-sample-btn" id="trySampleBtn">
+          ✨ Örnek profille dene
+        </button>
+      </div>
+
+      <div class="tag-help-popover hidden" id="tagHelpPopover">
+        <strong>Etiketini nasıl bulursun?</strong>
+        <p>Clash Royale'i aç ➔ Sol üstteki oyuncu adına dokun ➔ Profil adının hemen altındaki <code>#</code> ile başlayan kodu kopyalayıp buraya yapıştır.</p>
+      </div>
+
       <div class="error-banner hidden" id="landingError"></div>
     </div>
   </main>
@@ -69,27 +152,46 @@
       </div>
 
       <nav class="sidebar-nav">
-        <div class="nav-label">ENDPOINTLER</div>
+        <div class="nav-label">MENÜ</div>
         <button class="nav-item active" data-tab="playerStats">
-          <span class="nav-icon">👤</span>
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
           <span>Hesap Bilgileri</span>
         </button>
         <button class="nav-item" data-tab="deck">
-          <span class="nav-icon">🃏</span>
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="13" height="17" rx="2" />
+            <path d="M16 7h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3" />
+          </svg>
           <span>Aktif Deste</span>
         </button>
         <button class="nav-item" data-tab="generate-deck">
-          <span class="nav-icon">✨</span>
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1L12 3z" />
+          </svg>
           <span>Deste Önerisi</span>
         </button>
         <button class="nav-item" data-tab="cards">
-          <span class="nav-icon">📚</span>
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
           <span>Kart Koleksiyonu</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
-        <button class="btn-outline-sm" id="changePlayerBtn">← Yeni Tag Gir</button>
+        <button class="btn-outline-sm" id="changePlayerBtn">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </svg>
+          <span>Ana Sayfa</span>
+        </button>
       </div>
     </aside>
 
@@ -116,6 +218,23 @@
     </section>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <!-- Deste Oyuna Kopyala (QR + Deep Link) Modalı -->
+  <div class="modal-backdrop hidden" id="deckCopyModal" role="dialog" aria-modal="true" aria-labelledby="copyModalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="closeCopyModal" aria-label="Kapat">×</button>
+      <div class="modal-badge">Clash Royale Oyuna Aktar</div>
+      <h3 class="modal-title" id="copyModalTitle">Desteyi Oyuna Kopyala</h3>
+      <p class="modal-subtitle">Telefon kameranla QR kodu okut — Clash Royale otomatik açılıp desteyi yapıştırır.</p>
+      <div class="qr-box">
+        <img id="deckQrImg" src="" alt="Deste QR Kodu" />
+      </div>
+      <div class="modal-actions">
+        <a href="#" id="openInGameLink" class="btn-royal modal-btn" target="_blank" rel="noopener">Oyunda Aç</a>
+        <button type="button" id="copyDeckLinkBtn" class="btn-outline-modal modal-btn">Linki Kopyala</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=12"></script>
 </body>
 </html>

@@ -6,7 +6,6 @@ import (
 )
 
 func CardConfiguration(db *sql.DB, query string, tag string) ([]models.Card, error) {
-
 	rows, err := db.Query(query, tag)
 	if err != nil {
 		return []models.Card{}, err
@@ -20,13 +19,16 @@ func CardConfiguration(db *sql.DB, query string, tag string) ([]models.Card, err
 			&card.Name, &card.Level, &card.ElixirCost, &card.Rarity,
 			&card.EvolutionLevel, &card.MaxEvolutionLevel, &card.IsInDeck,
 			&card.CardType, &card.Role, &card.IsFlying, &card.TargetsAir,
-			&card.TargetsOnlyBuilds, &card.IsSplash,
+			&card.TargetsOnlyBuilds, &card.IsSplash, &card.IsSplit,
 		)
 		if err != nil {
 			return []models.Card{}, err
 		}
-		if icons, ok := models.CardIconCache[card.Name]; ok {
+		if icons, ok := models.GetCardIcon(card.Name); ok {
 			card.IconUrls = icons
+		}
+		if id, ok := models.GetCardID(card.Name); ok {
+			card.Id = id
 		}
 		cards = append(cards, card)
 	}
@@ -68,7 +70,7 @@ func SaveCards(db *sql.DB, cards []models.Card, tag string, currentDeck models.D
 
 func GetCardsFromDB(db *sql.DB, tag string) ([]models.Card, error) {
 	query := `SELECT pc.card_name, pc.real_level, pc.elixir_cost, pc.rarity, pc.evolution_level, pc.max_evolution_level, pc.is_in_deck,
-				cc.card_type, cc.role, cc.is_flying, cc.targets_air, cc.targets_only_builds, cc.is_splash
+				cc.card_type, cc.role, cc.is_flying, cc.targets_air, cc.targets_only_builds, cc.is_splash, cc.is_split
 			  FROM player_cards pc
 			  INNER JOIN card_catalog cc ON pc.card_name = cc.name
 			  WHERE pc.player_tag = @p1
@@ -79,7 +81,7 @@ func GetCardsFromDB(db *sql.DB, tag string) ([]models.Card, error) {
 
 func GetDeckFromDB(db *sql.DB, tag string) (models.Deck, error) {
 	query := `SELECT pc.card_name, pc.real_level, pc.elixir_cost, pc.rarity, pc.evolution_level, pc.max_evolution_level, pc.is_in_deck,
-				cc.card_type, cc.role, cc.is_flying, cc.targets_air, cc.targets_only_builds, cc.is_splash
+				cc.card_type, cc.role, cc.is_flying, cc.targets_air, cc.targets_only_builds, cc.is_splash, cc.is_split
 			  FROM player_cards pc
 			  INNER JOIN card_catalog cc ON pc.card_name = cc.name
 			  WHERE pc.player_tag = @p1 AND is_in_deck = 1
@@ -89,9 +91,7 @@ func GetDeckFromDB(db *sql.DB, tag string) (models.Deck, error) {
 	if err != nil {
 		return models.Deck{}, err
 	}
-	deck := models.Deck{
-		Cards: cards,
-	}
+	deck := models.Deck{Cards: cards}
 	deck.AvgElixir = deck.CalculateAvgElixir()
 	deck.AvgLevel = deck.CalculateAvgLevel()
 	return deck, nil
